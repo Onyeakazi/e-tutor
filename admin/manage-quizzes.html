@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Quizzes | E-Tutor Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <div class="flex h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-blue-600 text-white flex flex-col">
+      <div class="p-6 text-2xl font-bold border-b border-blue-500">
+        E-Tutor Admin
+      </div>
+      <nav class="flex-1 p-6">
+        <ul class="space-y-4">
+          <li><a href="dashboard.html" class="flex items-center gap-2 bg-blue-700 p-2 rounded hover:bg-blue-500">Dashboard</a></li>
+          <li><a href="manage-lessons.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Lessons</a></li>
+          <li><a href="manage-quizzes.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Quizzes</a></li>
+          <li><a href="manage-users.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Users</a></li>
+          <!-- <li><a href="reports.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Reports</a></li>
+          <li><a href="settings.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Settings</a></li> -->
+          <li><a href="../index.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <!-- Main Content -->
+    <main class="flex-1 p-8 overflow-y-auto">
+
+      <!-- Header -->
+      <header class="mb-8 flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-800">Manage Quizzes</h1>
+        <a href="add_quiz.html" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">+ Add New Quiz</a>
+      </header>
+
+      <!-- Quiz Table -->
+      <section class="bg-white p-6 rounded-2xl shadow">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-gray-100 border-b">
+            <tr>
+              <th class="p-3">#</th>
+              <th class="p-3">Lesson Title</th>
+              <th class="p-3">Question</th>
+              <th class="p-3">Correct Answer</th>
+              <th class="p-3">Created At</th>
+              <th class="p-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="quizTable" class="divide-y divide-gray-200">
+            <tr><td colspan="6" class="text-center p-4 text-gray-500">Loading quizzes...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    const quizTable = document.getElementById('quizTable');
+
+    // Fetch quizzes
+    async function loadQuizzes() {
+      try {
+        const res = await fetch('../backend/api/get_quizzes.php');
+        const quizzes = await res.json();
+
+        if (!Array.isArray(quizzes) || quizzes.length === 0) {
+          quizTable.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-gray-500">No quizzes found.</td></tr>`;
+          return;
+        }
+
+        quizTable.innerHTML = quizzes.map((quiz, index) => `
+          <tr class="hover:bg-gray-50">
+            <td class="p-3">${index + 1}</td>
+            <td class="p-3">${quiz.lesson_title || '—'}</td>
+            <td class="p-3">${quiz.question_text}</td>
+            <td class="p-3">${quiz.correct_answer}</td>
+            <td class="p-3">${quiz.created_at}</td>
+            <td class="p-3 text-center">
+              <a href="edit_quiz.html?id=${quiz.id}" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Edit</a>
+              <button onclick="deleteQuiz(${quiz.id})" class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 ml-2">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        quizTable.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-red-500">Error loading quizzes.</td></tr>`;
+      }
+    }
+
+    // Delete quiz
+    async function deleteQuiz(id) {
+      if (!confirm('Are you sure you want to delete this quiz?')) return;
+
+      try {
+        const res = await fetch(`../backend/api/delete_quiz.php?id=${id}`, { method: 'GET' });
+        const data = await res.json();
+
+        alert(data.message);
+        if (data.success) loadQuizzes();
+      } catch (err) {
+        alert('Error deleting quiz.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadQuizzes);
+  </script>
+
+</body>
+</html>

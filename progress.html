@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Progress | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Navbar -->
+  <nav class="bg-blue-600 p-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <h1 class="text-white text-2xl font-bold">E-Tutor</h1>
+      <ul class="flex gap-6 text-white font-medium">
+        <li><a href="lessons.html" class="hover:text-gray-200">Lessons</a></li>
+        <li><a href="quiz.html" class="hover:text-gray-200">Quiz</a></li>
+        <li><a href="progress.html" class="text-yellow-300">Progress</a></li>
+        <li><a href="login.html" class="hover:text-gray-200">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto p-6 md:p-10">
+    <h2 class="text-3xl font-bold text-blue-600 mb-8">Learning Progress</h2>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-600">Total Courses</h3>
+        <p class="text-3xl font-bold text-blue-600 mt-2">8</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-600">Courses Completed</h3>
+        <p class="text-3xl font-bold text-green-600 mt-2">3</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-600">Quizzes Passed</h3>
+        <p class="text-3xl font-bold text-purple-600 mt-2">9</p>
+      </div>
+    </div>
+
+    <!-- Course Progress -->
+    <section class="bg-white p-8 rounded-2xl shadow mb-10">
+      <h3 class="text-xl font-semibold mb-6 text-gray-700">Course Breakdown</h3>
+
+      <div class="space-y-6">
+        <!-- Course Item -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-gray-700">HTML Basics</span>
+            <span class="text-sm text-gray-500">90% completed</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="bg-blue-600 h-3 rounded-full" style="width: 90%;"></div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">Quizzes Passed: 3</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-gray-700">CSS Fundamentals</span>
+            <span class="text-sm text-gray-500">75% completed</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="bg-blue-600 h-3 rounded-full" style="width: 75%;"></div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">Quizzes Passed: 2</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-gray-700">JavaScript Essentials</span>
+            <span class="text-sm text-gray-500">60% completed</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="bg-blue-600 h-3 rounded-full" style="width: 60%;"></div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">Quizzes Passed: 1</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-gray-700">Backend with PHP</span>
+            <span class="text-sm text-gray-500">40% completed</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="bg-blue-600 h-3 rounded-full" style="width: 40%;"></div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">Quizzes Passed: 0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learning Timeline -->
+    <section class="bg-white p-8 rounded-2xl shadow">
+      <h3 class="text-xl font-semibold mb-6 text-gray-700">Learning Timeline</h3>
+      <ul class="border-l-4 border-blue-500 pl-6 space-y-6">
+        <li>
+          <div class="text-blue-600 font-semibold">HTML Course Completed</div>
+          <p class="text-gray-500 text-sm">Completed on Sept 5, 2025</p>
+        </li>
+        <li>
+          <div class="text-green-600 font-semibold">CSS Quiz Passed</div>
+          <p class="text-gray-500 text-sm">Completed on Sept 8, 2025</p>
+        </li>
+        <li>
+          <div class="text-purple-600 font-semibold">JavaScript Module Started</div>
+          <p class="text-gray-500 text-sm">Started on Oct 1, 2025</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-blue-600 text-white text-center p-4 mt-10">
+    <p>&copy; 2025 E-Tutor | All Rights Reserved</p>
+  </footer>
+
+</body>
+</html>

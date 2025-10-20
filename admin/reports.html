@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports | E-Tutor Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="flex h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-blue-600 text-white flex flex-col">
+      <div class="p-6 text-2xl font-bold border-b border-blue-500">
+        E-Tutor Admin
+      </div>
+      <nav class="flex-1 p-6">
+        <ul class="space-y-4">
+          <li><a href="dashboard.html" class="flex items-center gap-2 bg-blue-700 p-2 rounded hover:bg-blue-500">Dashboard</a></li>
+          <li><a href="manage-lessons.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Lessons</a></li>
+          <li><a href="manage-quizzes.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Quizzes</a></li>
+          <li><a href="manage-users.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Users</a></li>
+          <!-- <li><a href="reports.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Reports</a></li>
+          <li><a href="settings.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Settings</a></li> -->
+          <li><a href="../index.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">Reports</h1>
+    </header>
+
+    <!-- Dashboard Cards -->
+    <section class="grid md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-blue-700 mb-2">Total Lessons</h2>
+        <p class="text-3xl font-bold text-gray-800">24</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-blue-700 mb-2">Total Quizzes</h2>
+        <p class="text-3xl font-bold text-gray-800">12</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+        <h2 class="text-lg font-semibold text-blue-700 mb-2">Registered Users</h2>
+        <p class="text-3xl font-bold text-gray-800">180</p>
+      </div>
+    </section>
+
+    <!-- Recent Activity Table -->
+    <section class="bg-white p-6 rounded-2xl shadow">
+      <h2 class="text-2xl font-bold text-blue-700 mb-4">Recent Activity</h2>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-blue-100">
+            <th class="p-3">User</th>
+            <th class="p-3">Action</th>
+            <th class="p-3">Date</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <tr>
+            <td class="p-3">Jane Doe</td>
+            <td class="p-3">Completed Quiz 1</td>
+            <td class="p-3">2025-10-15</td>
+          </tr>
+          <tr>
+            <td class="p-3">John Smith</td>
+            <td class="p-3">Added Lesson: Numbers</td>
+            <td class="p-3">2025-10-14</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

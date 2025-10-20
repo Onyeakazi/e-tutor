@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Lesson | E-Tutor Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="flex h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-blue-600 text-white flex flex-col">
+      <div class="p-6 text-2xl font-bold border-b border-blue-500">
+        E-Tutor Admin
+      </div>
+      <nav class="flex-1 p-6">
+        <ul class="space-y-4">
+          <li><a href="dashboard.html" class="flex items-center gap-2 bg-blue-700 p-2 rounded hover:bg-blue-500">Dashboard</a></li>
+          <li><a href="manage-lessons.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Lessons</a></li>
+          <li><a href="manage-quizzes.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Quizzes</a></li>
+          <li><a href="manage-users.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Users</a></li>
+          <li><a href="../index.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto">
+    <div class="max-w-3xl mx-auto mt-10 bg-white p-8 rounded-2xl shadow-md">
+    <h2 class="text-3xl font-bold text-blue-700 mb-6 text-center">Add New Quiz</h2>
+
+    <form id="quizForm" class="space-y-5">
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Select Lesson</label>
+        <select name="lesson_id" id="lessonSelect" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+          <option value="">Loading lessons...</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Question</label>
+        <textarea name="question" placeholder="Enter question" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required></textarea>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Option 1</label>
+        <input type="text" name="option1" placeholder="Option 1" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Option 2</label>
+        <input type="text" name="option2" placeholder="Option 2" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Option 3</label>
+        <input type="text" name="option3" placeholder="Option 3" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Option 4</label>
+        <input type="text" name="option4" placeholder="Option 4" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Correct Option</label>
+        <select name="correct_option" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-400 outline-none" required>
+          <option value="">Select Correct Option</option>
+          <option value="option1">Option 1</option>
+          <option value="option2">Option 2</option>
+          <option value="option3">Option 3</option>
+          <option value="option4">Option 4</option>
+        </select>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition shadow-md">
+        Add Quiz
+      </button>
+    </form>
+  </div>
+
+  
+  </main>
+
+    <script>
+        const quizForm = document.getElementById('quizForm');
+        const lessonSelect = document.getElementById('lessonSelect');
+
+        // Load lessons from API
+        async function loadLessons() {
+        const res = await fetch('../backend/api/get_lessons.php');
+        const data = await res.json();
+        const lessons = data.lessons || [];
+
+        lessonSelect.innerHTML = '<option value="">Select Lesson</option>';
+        lessons.forEach(lesson => {
+            const option = document.createElement('option');
+            option.value = lesson.id;
+            option.textContent = lesson.title + ' (' + lesson.subject + ')';
+            lessonSelect.appendChild(option);
+        });
+        }
+
+        loadLessons();
+
+        // Submit quiz
+        quizForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(quizForm);
+
+        const res = await fetch('../backend/api/add_quiz.php', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if(data.success){
+            alert(data.message);
+            quizForm.reset();
+        } else {
+            alert(data.message || 'Failed to add quiz');
+        }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-b from-blue-50 to-white text-gray-800 min-h-screen">
+
+  <!-- Navbar -->
+  <header class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold">E-Tutor</h1>
+    <nav class="space-x-4">
+      <a href="progress.html" class="hover:underline">Progress</a>
+      <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</button>
+    </nav>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="p-8 max-w-6xl mx-auto">
+    <h2 id="welcomeMsg" class="text-3xl font-bold mb-8 text-gray-800">Welcome back!</h2>
+
+    <!-- Stats -->
+    <div class="grid md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Total Lessons</h3>
+        <p id="totalLessons" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Quizzes Taken</h3>
+        <p id="totalQuizzes" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Average Score</h3>
+        <p id="avgScore" class="text-4xl font-bold text-blue-600 mt-2">0%</p>
+      </div>
+    </div>
+
+    <!-- Subject Selection -->
+    <section>
+      <h3 class="text-2xl font-semibold text-center mb-6">Choose a Subject to Start Learning 🎓</h3>
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- Mathematics Card -->
+        <div onclick="goToLessons('Mathematics')" 
+             class="cursor-pointer bg-white hover:bg-blue-50 transition rounded-2xl p-6 text-center shadow-md">
+          <img src="../assets/images/math.svg" alt="Mathematics" class="w-32 h-32 mx-auto mb-4" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1038/1038109.png'">
+          <h4 class="text-xl font-bold text-blue-700">Mathematics</h4>
+          <p class="text-gray-500 mt-2">Learn counting, addition, subtraction and more with fun pictures!</p>
+        </div>
+
+        <!-- English Card -->
+        <div onclick="goToLessons('English')" 
+             class="cursor-pointer bg-white hover:bg-green-50 transition rounded-2xl p-6 text-center shadow-md">
+          <img src="../assets/images/learning_kids.svg" alt="English" class="w-32 h-32 mx-auto mb-4" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2922/2922510.png'">
+          <h4 class="text-xl font-bold text-green-700">English</h4>
+          <p class="text-gray-500 mt-2">Improve reading, spelling, and grammar through colorful lessons!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Progress -->
+    <div class="mt-10 text-center">
+      <a href="progress.html" class="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition">
+        📊 View Progress
+      </a>
+    </div>
+
+    <!-- Message -->
+    <p id="message" class="text-center mt-6 text-red-600 font-medium"></p>
+  </main>
+
+  <script>
+   document.addEventListener("DOMContentLoaded", async () => {
+        const user = JSON.parse(localStorage.getItem('user'));
+        const userId = user ? user.id : null;
+
+        if (!userId) {
+            document.getElementById('message').textContent = "⚠️ User not logged in. Please log in again.";
+            return;
+        }
+
+        try {
+            const res = await fetch(`../backend/api/get_student_dashboard.php?user_id=${userId}`);
+            const data = await res.json();
+
+            if (!data.success) {
+            document.getElementById('message').textContent = data.message;
+            return;
+            }
+
+            document.getElementById("welcomeMsg").textContent = `Welcome back, ${data.name}! 👋`;
+            document.getElementById("totalLessons").textContent = data.total_lessons;
+            document.getElementById("totalQuizzes").textContent = data.total_quizzes;
+            document.getElementById("avgScore").textContent = data.avg_score + "%";
+        } catch (err) {
+            console.error("Dashboard error:", err);
+            document.getElementById('message').textContent = "❌ Error loading dashboard data.";
+        }
+    });
+
+
+    function goToLessons(subject) {
+    localStorage.setItem('selected_subject', subject);
+    window.location.href = "lessons.html";
+    }
+
+    function logout() {
+    localStorage.removeItem('user');
+    window.location.href = "../login.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson Quiz | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <!-- Header -->
+  <header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Lesson Quiz</h1>
+    <a href="lessons.html" class="bg-blue-700 px-3 py-1 rounded hover:bg-blue-800">Back</a>
+  </header>
+
+  <!-- Quiz Container -->
+  <main class="max-w-3xl mx-auto p-6">
+    <div id="quizContainer" class="bg-white rounded-2xl shadow p-6">
+      <p>Loading quiz...</p>
+    </div>
+
+    <div class="text-center mt-6">
+      <button id="submitBtn" class="hidden bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition">
+        Submit Quiz
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div id="resultBox" class="hidden text-center bg-green-100 p-4 mt-6 rounded-xl"></div>
+  </main>
+
+  <script>
+  const quizContainer = document.getElementById("quizContainer");
+  const submitBtn = document.getElementById("submitBtn");
+  const resultBox = document.getElementById("resultBox");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const lessonId = urlParams.get("lesson_id");
+
+  let questions = [];
+
+  // Load quiz
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const res = await fetch(`../backend/api/get_quiz_by_lesson.php?lesson_id=${lessonId}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        quizContainer.innerHTML = `<p class="text-red-600">${data.message}</p>`;
+        return;
+      }
+
+      questions = data.questions;
+      renderQuiz(questions);
+    } catch (error) {
+      console.error(error);
+      quizContainer.innerHTML = `<p class="text-red-600">Error loading quiz.</p>`;
+    }
+  });
+
+  // Render questions
+  function renderQuiz(questions) {
+    let html = "";
+    questions.forEach((q, index) => {
+      html += `
+        <div class="mb-6">
+          <h3 class="font-semibold mb-2">Q${index + 1}: ${q.question_text}</h3>
+          <div>
+            ${q.options
+              .map(
+                (opt, i) => `
+              <label class="block bg-gray-50 hover:bg-gray-100 border rounded-lg px-3 py-2 mb-2">
+                <input type="radio" name="q${index}" value="${opt}" class="mr-2" /> ${opt}
+              </label>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    });
+
+    quizContainer.innerHTML = html;
+    submitBtn.classList.remove("hidden");
+  }
+
+  // Handle submit
+  submitBtn.addEventListener("click", async () => {
+    let score = 0;
+    let total = questions.length;
+
+    questions.forEach((q, index) => {
+      const selected = document.querySelector(`input[name="q${index}"]:checked`);
+      if (
+        selected &&
+        selected.value.trim().toLowerCase() === q.correct_answer.trim().toLowerCase()
+      ) {
+        score++;
+      }
+    });
+
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `
+      <h2 class="text-xl font-bold mb-2">Quiz Completed 🎉</h2>
+      <p>You scored <strong>${score}</strong> out of <strong>${total}</strong></p>
+    `;
+    submitBtn.disabled = true;
+    submitBtn.classList.add("opacity-50");
+
+    // --- Save result to backend ---
+    const userId = localStorage.getItem("user_id"); // stored at login
+
+    if (!userId) {
+      console.warn("User not logged in. Result not saved.");
+      return;
+    }
+
+    try {
+      const res = await fetch("../backend/api/save_quiz_result.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: userId,
+          lesson_id: lessonId,
+          score: score,
+          total_questions: total,
+        }),
+      });
+
+      const text = await res.text();
+      console.log("Raw PHP response:", text);
+
+      const data = JSON.parse(text);
+
+      if (data.success) {
+        resultBox.innerHTML += `<p class="text-green-700 mt-2">${data.message}</p>`;
+      } else {
+        resultBox.innerHTML += `<p class="text-red-700 mt-2">Error saving result: ${data.message}</p>`;
+      }
+    } catch (err) {
+      console.error("Error saving result:", err);
+      resultBox.innerHTML += `<p class="text-red-700 mt-2">Error saving result</p>`;
+    }
+  });
+</script>
+
+</body>
+</html>

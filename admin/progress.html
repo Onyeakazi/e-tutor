@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Navbar -->
+  <header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">E-Tutor</h1>
+    <nav class="space-x-4">
+      <a href="lessons.html" class="hover:underline">Lessons</a>
+      <a href="progress.html" class="hover:underline">Progress</a>
+      <a onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</a>
+    </nav>
+  </header>
+
+  <!-- Main Section -->
+  <main class="p-8 max-w-4xl mx-auto">
+    <h2 class="text-3xl font-bold mb-6">Your Learning Progress</h2>
+
+    <!-- Progress Cards -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Total Lessons</h3>
+        <p id="totalLessons" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Quizzes Taken</h3>
+        <p id="totalQuizzes" class="text-4xl font-bold text-blue-600 mt-2">0</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow text-center">
+        <h3 class="text-gray-500 font-medium">Average Score</h3>
+        <p id="avgScore" class="text-4xl font-bold text-blue-600 mt-2">0%</p>
+      </div>
+    </div>
+
+    <!-- Detailed Progress Table -->
+    <div id="progress-container" class="bg-white rounded-2xl shadow p-6">
+      <h3 class="text-xl font-semibold mb-4">Quiz History</h3>
+      <table class="min-w-full border border-gray-200 text-left">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="py-2 px-4 border-b">Lesson</th>
+            <th class="py-2 px-4 border-b">Score</th>
+            <th class="py-2 px-4 border-b">Date</th>
+          </tr>
+        </thead>
+        <tbody id="progressTable"></tbody>
+      </table>
+    </div>
+
+    <p id="message" class="text-center text-red-600 mt-6"></p>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const userId = localStorage.getItem("user_id");
+
+      if (!userId) {
+        document.getElementById("message").textContent = "User not logged in.";
+        return;
+      }
+
+      try {
+        const response = await fetch(`../backend/api/get_progress.php?user_id=${userId}`);
+        const text = await response.text();
+        const data = JSON.parse(text);
+
+        if (!data.success) {
+          document.getElementById("message").textContent = data.message;
+          return;
+        }
+
+        // Fill in summary cards
+        const totalLessons = data.progress.length;
+        const totalQuizzes = data.progress.length;
+        const avgScore = data.progress.length
+          ? (data.progress.reduce((sum, item) => sum + parseFloat(item.score), 0) / data.progress.length).toFixed(1)
+          : 0;
+
+        document.getElementById("totalLessons").innerHTML = totalLessons;
+        document.getElementById("totalQuizzes").innerHTML = totalQuizzes;
+        document.getElementById("avgScore").innerHTML = avgScore + "%";
+
+        // Fill in table
+        const tableBody = document.getElementById("progressTable");
+        tableBody.innerHTML = "";
+
+        data.progress.forEach((item) => {
+          const row = `
+            <tr>
+              <td class="py-2 px-4 border-b">${item.lesson_title}</td>
+              <td class="py-2 px-4 border-b">${item.score}%</td>
+              <td class="py-2 px-4 border-b">${item.date_taken}</td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+      } catch (err) {
+        document.getElementById("message").textContent = "Error loading progress data.";
+        console.error(err);
+      }
+    });
+  </script>
+
+</body>
+</html>

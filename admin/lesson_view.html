@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson View | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Lesson Viewer</h1>
+    <a href="lessons.html" class="bg-blue-700 px-3 py-1 rounded hover:bg-blue-800">Back to Lessons</a>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto p-6">
+    <div id="lessonContainer" class="bg-white p-6 rounded-2xl shadow">
+      <p>Loading lesson...</p>
+    </div>
+
+    <div class="text-center mt-6">
+      <button id="takeQuizBtn" class="hidden bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition">
+        Take Quiz
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const lessonContainer = document.getElementById("lessonContainer");
+    const takeQuizBtn = document.getElementById("takeQuizBtn");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const lessonId = urlParams.get("id");
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch(`../backend/api/get_lesson_by_id.php?id=${lessonId}`);
+        const data = await res.json();
+
+        if (!data.success) {
+          lessonContainer.innerHTML = `<p class="text-red-600">${data.message}</p>`;
+          return;
+        }
+
+        const lesson = data.lesson;
+
+        let contentHTML = `
+          <h2 class="text-2xl font-bold mb-2">${lesson.title}</h2>
+          <p class="text-gray-600 mb-4">Subject: ${lesson.subject}</p>
+        `;
+
+        // Render based on content type
+        if (lesson.content_type === "text") {
+          contentHTML += `<p class="leading-relaxed">${lesson.media_url || "No content available."}</p>`;
+        } else if (lesson.content_type === "video" && lesson.media_url) {
+          contentHTML += `
+            <video controls class="w-full rounded-xl mt-4">
+              <source src="../backend/${lesson.media_url}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          `;
+        } else if (lesson.content_type === "pdf" && lesson.media_url) {
+          contentHTML += `
+            <iframe src="../backend/${lesson.media_url}" class="w-full h-[600px] rounded-xl mt-4 border" title="PDF Viewer"></iframe>
+          `;
+        } else {
+          contentHTML += `<p class="text-gray-500">No media available for this lesson.</p>`;
+        }
+
+        lessonContainer.innerHTML = contentHTML;
+        takeQuizBtn.classList.remove("hidden");
+
+        // Redirect to quiz page when button clicked
+        takeQuizBtn.addEventListener("click", () => {
+          window.location.href = `quiz.html?lesson_id=${lesson.id}`;
+        });
+
+      } catch (error) {
+        console.error(error);
+        lessonContainer.innerHTML = `<p class="text-red-600 text-center">Error loading lesson details.</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

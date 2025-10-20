@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson Detail | E-Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-white text-gray-800 min-h-screen">
+
+  <!-- Navbar -->
+  <header class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold">🧠 E-Tutor</h1>
+    <nav class="space-x-4">
+      <a href="lessons.html" class="hover:underline">Lessons</a>
+      <a href="progress.html" class="hover:underline">Progress</a>
+      <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</button>
+    </nav>
+  </header>
+
+  <!-- Lesson Content -->
+  <main class="p-8 max-w-4xl mx-auto">
+    <div id="lessonContainer" class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+      <h2 id="lessonTitle" class="text-3xl font-bold text-blue-700 mb-4">Loading lesson...</h2>
+      <p id="lessonSubject" class="text-gray-500 mb-4"></p>
+      <p id="lessonDescription" class="text-gray-700 mb-6"></p>
+
+      <div id="lessonContent" class="mb-6"></div>
+
+      <button id="startQuizBtn" class="bg-green-600 text-white py-3 px-6 rounded-xl hover:bg-green-700 transition font-semibold">
+        📝 Start Quiz
+      </button>
+    </div>
+
+    <p id="message" class="text-center mt-6 text-red-600 font-medium"></p>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const lessonId = new URLSearchParams(window.location.search).get('id');
+      const lessonContainer = document.getElementById('lessonContainer');
+      const message = document.getElementById('message');
+      const lessonTitle = document.getElementById('lessonTitle');
+      const lessonSubject = document.getElementById('lessonSubject');
+      const lessonDescription = document.getElementById('lessonDescription');
+      const lessonContent = document.getElementById('lessonContent');
+      const startQuizBtn = document.getElementById('startQuizBtn');
+
+      
+
+      if (!lessonId) {
+        message.textContent = "No lesson selected. Please go back and choose a lesson.";
+        lessonContainer.style.display = "none";
+        return;
+      }
+
+      try {
+        const res = await fetch(`../backend/api/get_lesson_by_id.php?id=${lessonId}`);
+        
+        const data = await res.json();
+        console.log("Lesson detail:", data);
+
+        const lesson = data;
+
+        lessonTitle.textContent = lesson.title;
+        lessonSubject.textContent = `📚 Subject: ${lesson.subject}`;
+        lessonDescription.textContent = lesson.description || "No description available.";
+
+        // Handle content dynamically
+        if (lesson.content_url && lesson.content_type) {
+          const url = `../backend/${lesson.content_url}`;
+          let element;
+
+          switch (lesson.content_type.toLowerCase()) {
+            case 'video':
+              element = document.createElement('video');
+              element.controls = true;
+              element.className = "w-full rounded-xl mb-4";
+              element.src = url;
+              break;
+
+            case 'audio':
+              element = document.createElement('audio');
+              element.controls = true;
+              element.className = "w-full mb-4";
+              element.src = url;
+              break;
+
+            case 'image':
+              element = document.createElement('img');
+              element.className = "w-full rounded-xl mb-4 object-cover";
+              element.src = url;
+              element.alt = lesson.title;
+              break;
+
+            default:
+              console.warn("Unknown content type:", lesson.content_type);
+          }
+
+          if (element) lessonContent.appendChild(element);
+        }
+        startQuizBtn.addEventListener("click", () => {
+          window.location.href = `quiz.html?lesson_id=${lessonId}`;
+        });
+
+      } catch (err) {
+        console.error(err);
+        message.textContent = "Error loading lesson details.";
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>

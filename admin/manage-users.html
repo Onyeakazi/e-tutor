@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Users | E-Tutor Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <div class="flex h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-blue-600 text-white flex flex-col">
+      <div class="p-6 text-2xl font-bold border-b border-blue-500">
+        E-Tutor Admin
+      </div>
+      <nav class="flex-1 p-6">
+        <ul class="space-y-4">
+          <li><a href="dashboard.html" class="flex items-center gap-2 bg-blue-700 p-2 rounded hover:bg-blue-500">Dashboard</a></li>
+          <li><a href="manage-lessons.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Lessons</a></li>
+          <li><a href="manage-quizzes.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Quizzes</a></li>
+          <li><a href="manage-users.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Manage Users</a></li>
+          <!-- <li><a href="reports.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Reports</a></li>
+          <li><a href="settings.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Settings</a></li> -->
+          <li><a href="../index.html" class="flex items-center gap-2 p-2 rounded hover:bg-blue-500">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 overflow-y-auto">
+
+      <!-- Header -->
+      <header class="mb-8 flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-800">Manage Users</h1>
+      </header>
+
+      <!-- User Table -->
+      <section class="bg-white p-6 rounded-2xl shadow">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-blue-600 text-white text-left">
+                <th class="py-3 px-4 rounded-tl-lg">#</th>
+                <th class="py-3 px-4">Name</th>
+                <th class="py-3 px-4">Email</th>
+                <th class="py-3 px-4">Role</th>
+                <th class="py-3 px-4">Registered</th>
+                <th class="py-3 px-4 rounded-tr-lg">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody" class="divide-y divide-gray-200">
+              <tr><td colspan="6" class="text-center py-6 text-gray-500">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p id="message" class="text-center mt-6 font-medium"></p>
+
+    </main>
+
+  </div>
+
+  <script>
+    const userTableBody = document.getElementById('userTableBody');
+    const message = document.getElementById('message');
+
+    // ✅ Fetch and display users
+    async function loadUsers() {
+      try {
+        const res = await fetch('../backend/api/get_users.php');
+        const data = await res.json();
+
+        if (!data.success) {
+          userTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-red-500">${data.message}</td></tr>`;
+          return;
+        }
+
+        if (data.users.length === 0) {
+          userTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-gray-500">No users found.</td></tr>`;
+          return;
+        }
+
+        userTableBody.innerHTML = data.users.map((u, i) => `
+          <tr class="hover:bg-gray-50">
+            <td class="py-3 px-4">${i + 1}</td>
+            <td class="py-3 px-4">${u.name}</td>
+            <td class="py-3 px-4">${u.email}</td>
+            <td class="py-3 px-4 capitalize">${u.role}</td>
+            <td class="py-3 px-4">${u.created_at}</td>
+            <td class="py-3 px-4 flex gap-2">
+              <button onclick="resetPassword(${u.id})" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded">Reset</button>
+              <button onclick="deleteUser(${u.id})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+        userTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-red-500">Error loading users.</td></tr>`;
+      }
+    }
+
+    // ✅ Delete user
+    async function deleteUser(id) {
+      if (!confirm("Are you sure you want to delete this user?")) return;
+      try {
+        const res = await fetch(`../backend/api/delete_user.php?id=${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        message.textContent = data.message;
+        message.className = data.success ? "text-green-600" : "text-red-600";
+        loadUsers();
+      } catch (err) {
+        message.textContent = "Error deleting user.";
+        message.classList.add("text-red-600");
+      }
+    }
+
+    // ✅ Reset user password
+    async function resetPassword(id) {
+      if (!confirm("Reset this user's password to default (123456)?")) return;
+      try {
+        const res = await fetch(`../backend/api/reset_password.php?id=${id}`, { method: 'PUT' });
+        const data = await res.json();
+        message.textContent = data.message;
+        message.className = data.success ? "text-green-600" : "text-red-600";
+      } catch (err) {
+        message.textContent = "Error resetting password.";
+        message.classList.add("text-red-600");
+      }
+    }
+
+    // Load on page start
+    document.addEventListener('DOMContentLoaded', loadUsers);
+  </script>
+
+</body>
+</html>
